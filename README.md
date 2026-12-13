@@ -251,6 +251,9 @@ protocol, targets a different plugin API version, or raises during `register_too
 stderr and skipped; the core server keeps running. Set `CLOAK_MCP_DISABLE_PLUGINS=1` to start
 without any plugins.
 
+A plugin whose `register_tools` returns no tool names, such as a paid tier that found no valid
+license, is treated as inactive: its tier is not reported as the edition.
+
 Hooks fail closed as well: if a `pre_redact` hook raises, the default mask is applied; if a
 `post_redact` hook raises, the result is returned unchanged.
 
