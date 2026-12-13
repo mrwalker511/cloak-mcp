@@ -347,7 +347,32 @@ class _Minimal:
         self.tier_name = tier
 
     def register_tools(self, mcp: FastMCP, engine: RedactionEngine) -> list[str]:
+        name = f"{self.tier_name}_ping"
+        mcp.tool(name=name)(lambda: "pong")
+        return [name]
+
+
+class _Unlicensed(_Minimal):
+    """A paid tier that found no license: it warns and registers nothing."""
+
+    def register_tools(self, mcp: FastMCP, engine: RedactionEngine) -> list[str]:
         return []
+
+
+def test_plugin_with_no_tools_does_not_set_edition(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    patch_entry_points(
+        monkeypatch,
+        [
+            FakeEntryPoint("pro", lambda: _Unlicensed("pro")),
+            FakeEntryPoint("team", lambda: _Minimal("team")),
+        ],
+    )
+    with caplog.at_level(logging.INFO, logger="cloak_mcp.plugins"):
+        loaded = load_plugins(FastMCP(name="t"), RedactionEngine())
+    assert loaded == ["team"]
+    assert "'pro' is inactive" in caplog.text
 
 
 def test_minimal_plugin_satisfies_protocol() -> None:

@@ -92,9 +92,12 @@ def _load_one(ep: EntryPoint, mcp: FastMCP, engine: RedactionEngine) -> tuple[st
 def load_plugins(mcp: FastMCP, engine: RedactionEngine) -> list[str]:
     """Discover, load and register every installed ``cloak_mcp.plugins`` entry point.
 
-    Returns the ``tier_name`` of each plugin that loaded successfully, in load
-    order. Any exception raised while loading or registering a plugin is logged
-    and that plugin is skipped. Set ``CLOAK_MCP_DISABLE_PLUGINS=1`` to skip
+    Returns the ``tier_name`` of each plugin that loaded successfully and
+    registered at least one tool, in load order. A plugin that registers no
+    tools (for example a paid tier that found no valid license) is treated as
+    inactive, so it does not change the reported edition. Any exception
+    raised while loading or registering a plugin is logged and that plugin is
+    skipped. Set ``CLOAK_MCP_DISABLE_PLUGINS=1`` to skip
     discovery entirely (useful when debugging a broken plugin).
     """
     if os.environ.get(DISABLE_ENV_VAR, "").strip().lower() in {"1", "true", "yes"}:
@@ -113,6 +116,11 @@ def load_plugins(mcp: FastMCP, engine: RedactionEngine) -> list[str]:
             tier_name, tools = _load_one(ep, mcp, engine)
         except Exception:
             logger.exception("failed to load cloak-mcp plugin %r (%s)", ep.name, ep.value)
+            continue
+        if not tools:
+            logger.info(
+                "cloak-mcp plugin %r registered no tools; tier %r is inactive", ep.name, tier_name
+            )
             continue
         if tier_name in loaded:
             logger.warning("plugin tier %r loaded more than once", tier_name)
