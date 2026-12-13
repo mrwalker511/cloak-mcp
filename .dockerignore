@@ -1,0 +1,14 @@
+# Keep the build context to what the Dockerfile copies.
+.git
+.github
+.venv
+venv
+dist
+build
+*.egg-info
+__pycache__
+.pytest_cache
+.ruff_cache
+tests
+scripts
+.env

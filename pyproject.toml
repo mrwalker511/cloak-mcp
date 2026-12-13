@@ -38,6 +38,7 @@ dev = [
 Homepage = "https://github.com/mrwalker511/cloak-mcp"
 Repository = "https://github.com/mrwalker511/cloak-mcp"
 Issues = "https://github.com/mrwalker511/cloak-mcp/issues"
+Changelog = "https://github.com/mrwalker511/cloak-mcp/blob/main/CHANGELOG.md"
 
 [project.scripts]
 cloak-mcp = "cloak_mcp.server:main"
@@ -54,7 +55,7 @@ cloak-mcp = "cloak_mcp.server:main"
 packages = ["src/cloak_mcp"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/cloak_mcp", "tests", "README.md", "LICENSE", "server.json"]
+include = ["src/cloak_mcp", "tests", "scripts", "README.md", "LICENSE", "CHANGELOG.md", "server.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -63,7 +64,7 @@ addopts = "-ra"
 [tool.ruff]
 line-length = 100
 target-version = "py311"
-src = ["src", "tests"]
+src = ["src", "tests", "scripts"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
