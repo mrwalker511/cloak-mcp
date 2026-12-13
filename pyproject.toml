@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "cloak-mcp"
+version = "0.1.0"
+description = "Zero-egress PII and secret redaction plus log triage, as a local MCP server."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "mrwalker511" }]
+keywords = ["mcp", "pii", "redaction", "secrets", "logs", "privacy", "dlp"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security",
+    "Topic :: System :: Logging",
+]
+dependencies = [
+    "fastmcp>=4.2.0",
+    "pydantic>=2.7.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/mrwalker511/cloak-mcp"
+Repository = "https://github.com/mrwalker511/cloak-mcp"
+Issues = "https://github.com/mrwalker511/cloak-mcp/issues"
+
+[project.scripts]
+cloak-mcp = "cloak_mcp.server:main"
+
+# Plugin entry point group. Extension packages (such as cloak-mcp-pro) register
+# themselves here in their own pyproject.toml:
+#
+#   [project.entry-points."cloak_mcp.plugins"]
+#   pro = "cloak_mcp_pro.plugin:ProPlugin"
+#
+# The core package ships no plugins of its own.
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/cloak_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/cloak_mcp", "tests", "README.md", "LICENSE", "server.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]

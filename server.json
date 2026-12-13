@@ -1,0 +1,24 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.mrwalker511/cloak-mcp",
+  "title": "Cloak MCP",
+  "description": "Local zero-egress PII and secret redaction plus log triage before your agent reads the data.",
+  "version": "0.1.0",
+  "websiteUrl": "https://github.com/mrwalker511/cloak-mcp",
+  "repository": {
+    "url": "https://github.com/mrwalker511/cloak-mcp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "cloak-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
