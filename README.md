@@ -9,7 +9,9 @@ and a leaked AWS key. `cloak-mcp` sits in front of that log: it keeps only the l
 masks every secret and identifier it can detect, and hands the agent a clean excerpt. Everything
 runs on your machine. Nothing is sent anywhere.
 
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![CI](https://github.com/mrwalker511/cloak-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/mrwalker511/cloak-mcp/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/cloak-mcp.svg)](https://pypi.org/project/cloak-mcp/)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/mrwalker511/cloak-mcp/blob/main/LICENSE)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 
 ---
@@ -53,23 +55,24 @@ claude mcp add cloak -- uvx cloak-mcp
 
 ### With Docker (network fully disabled)
 
-```bash
-docker build -t cloak-mcp .
-```
-
 ```json
 {
   "mcpServers": {
     "cloak": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "--network", "none", "cloak-mcp"]
+      "args": [
+        "run", "-i", "--rm", "--network", "none",
+        "ghcr.io/mrwalker511/cloak-mcp:latest"
+      ]
     }
   }
 }
 ```
 
 The image runs as an unprivileged `mcpuser`. `-i` is required because MCP speaks over stdin and
-stdout.
+stdout. Pin a version tag such as `ghcr.io/mrwalker511/cloak-mcp:0.1.0` instead of `latest` if
+you want upgrades to be deliberate. To build the image yourself, run `docker build -t cloak-mcp .`
+in a checkout and use `cloak-mcp` as the image name.
 
 ### From source
 
@@ -262,12 +265,22 @@ Hooks fail closed as well: if a `pre_redact` hook raises, the default mask is ap
 ```bash
 uv venv && uv pip install -e ".[dev]"
 .venv/bin/pytest -v
-.venv/bin/ruff check src tests
+.venv/bin/ruff check src tests scripts
 ```
+
+To check an installed server end to end over stdio (the same check CI runs against the wheel and
+the Docker image):
+
+```bash
+python scripts/smoke_test.py -- .venv/bin/cloak-mcp
+python scripts/smoke_test.py -- docker run -i --rm --network none cloak-mcp
+```
+
+Releases are cut by pushing a version tag; see [RELEASING.md](https://github.com/mrwalker511/cloak-mcp/blob/main/RELEASING.md).
 
 Test fixtures that look like real tokens are assembled at runtime so secret scanners do not flag
 the repository.
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+Apache License 2.0. See [LICENSE](https://github.com/mrwalker511/cloak-mcp/blob/main/LICENSE).
